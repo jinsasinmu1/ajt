@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Crypto Trading</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #21262d;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+        
+        .btc-price {
+            background: #161b22;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 1px solid #30363d;
+        }
+        
+        .btc-price .price {
+            color: #3fb950;
+            margin-left: 10px;
+        }
+        
+        .btc-price .change {
+            margin-left: 15px;
+            font-size: 14px;
+        }
+        
+        .btc-price .change.positive {
+            color: #3fb950;
+        }
+        
+        .btc-price .change.negative {
+            color: #f85149;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .user-panel {
+            background: #161b22;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #30363d;
+        }
+        
+        .user-panel h2 {
+            margin-bottom: 20px;
+            color: #58a6ff;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #30363d;
+            background: #0d1117;
+            color: #c9d1d9;
+        }
+        
+        button {
+            background: #238636;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #2ea043;
+        }
+        
+        .btn-logout {
+            background: #da3633;
+        }
+        
+        .btn-logout:hover {
+            background: #f85149;
+        }
+        
+        .balance {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #21262d;
+        }
+        
+        .balance h3 {
+            margin-bottom: 10px;
+        }
+        
+        .balance-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+        
+        .trading-panel {
+            background: #161b22;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #30363d;
+        }
+        
+        .trading-panel h2 {
+            margin-bottom: 20px;
+            color: #58a6ff;
+            border-bottom: 1px solid #21262d;
+            padding-bottom: 10px;
+        }
+        
+        .position-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn-long {
+            background: #3fb950;
+        }
+        
+        .btn-short {
+            background: #f85149;
+        }
+        
+        .btn-long.active {
+            box-shadow: 0 0 0 2px #3fb950;
+        }
+        
+        .btn-short.active {
+            box-shadow: 0 0 0 2px #f85149;
+        }
+        
+        .trade-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box {
+            background: #0d1117;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #30363d;
+        }
+        
+        .info-box h4 {
+            margin-bottom: 10px;
+            color: #8b949e;
+        }
+        
+        .info-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .open-trades {
+            margin-top: 30px;
+        }
+        
+        .open-trades h3 {
+            margin-bottom: 15px;
+            color: #58a6ff;
+        }
+        
+        .trade-list {
+            background: #0d1117;
+            border-radius: 5px;
+            border: 1px solid #30363d;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .trade-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #21262d;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .trade-item:last-child {
+            border-bottom: none;
+        }
+        
+        .trade-long {
+            border-left: 3px solid #3fb950;
+        }
+        
+        .trade-short {
+            border-left: 3px solid #f85149;
+        }
+        
+        .wallet-info {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #21262d;
+        }
+        
+        .wallet-info h3 {
+            margin-bottom: 10px;
+            color: #58a6ff;
+        }
+        
+        .wallet-address {
+            word-break: break-all;
+            background: #0d1117;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #30363d;
+            margin-bottom: 10px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left: 4px solid #3fb950;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #f85149;
+        }
+        
+        footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid #21262d;
+            color: #8b949e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">SimpleCryptoTrade</div>
+            <div class="btc-price">
+                BTC/USDT: <span class="price" id="btc-price">Loading...</span>
+                <span class="change" id="btc-change"></span>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="user-panel">
+                <h2>Akun Pengguna</h2>
+                <div id="login-section">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" placeholder="Masukkan username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Masukkan password">
+                    </div>
+                    <button id="btn-login">Login</button>
+                    <p style="margin-top: 15px; text-align: center;">
+                        Belum punya akun? Login otomatis membuat akun baru.
+                    </p>
+                </div>
+                
+                <div id="user-section" style="display: none;">
+                    <div class="balance">
+                        <h3>Saldo Anda</h3>
+                        <div class="balance-amount" id="user-balance">0.00 USDT</div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label for="deposit-amount">Deposit USDT (Min 1 USDT)</label>
+                        <input type="number" id="deposit-amount" placeholder="Jumlah deposit" min="1" step="0.01">
+                    </div>
+                    <button id="btn-deposit">Deposit</button>
+                    <button class="btn-logout" id="btn-logout">Logout</button>
+                </div>
+            </div>
+            
+            <div class="trading-panel">
+                <h2>Trading BTC/USDT</h2>
+                
+                <div class="position-buttons">
+                    <button class="btn-long" id="btn-long">LONG</button>
+                    <button class="btn-short" id="btn-short">SHORT</button>
+                </div>
+                
+                <div class="trade-info">
+                    <div class="info-box">
+                        <h4>Jumlah (USDT)</h4>
+                        <input type="number" id="trade-amount" placeholder="Jumlah trade" min="1" step="0.01" value="10">
+                    </div>
+                    <div class="info-box">
+                        <h4>Fee (0.1%)</h4>
+                        <div class="info-value" id="trade-fee">0.01 USDT</div>
+                    </div>
+                    <div class="info-box">
+                        <h4>Harga Entry</h4>
+                        <div class="info-value" id="entry-price">-</div>
+                    </div>
+                    <div class="info-box">
+                        <h4>Total</h4>
+                        <div class="info-value" id="trade-total">- USDT</div>
+                    </div>
+                </div>
+                
+                <button id="btn-open-trade">Buka Posisi</button>
+                
+                <div class="open-trades">
+                    <h3>Posisi Terbuka</h3>
+                    <div class="trade-list" id="open-trades">
+                        <div class="trade-item" style="color: #8b949e; text-align: center; padding: 20px;">
+                            Tidak ada posisi terbuka
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="wallet-info">
+                    <h3>Deposit Wallet (Arbitrum One)</h3>
+                    <div class="wallet-address">0x0dc6ae5d05cd467fbef77cca8d52cde72939313d</div>
+                    <p>Deposit minimum 1 USDT. Pastikan Anda mengirimkan USDT di jaringan Arbitrum One.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 SimpleCryptoTrade - Platform trading sederhana. Hanya untuk tujuan edukasi.</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Data pengguna
+        let users = JSON.parse(localStorage.getItem('crypto_users')) || {};
+        let currentUser = null;
+        let btcPrice = 0;
+        let btcPreviousPrice = 0;
+        
+        // DOM Elements
+        const loginSection = document.getElementById('login-section');
+        const userSection = document.getElementById('user-section');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const btnLogin = document.getElementById('btn-login');
+        const btnLogout = document.getElementById('btn-logout');
+        const userBalance = document.getElementById('user-balance');
+        const depositAmount = document.getElementById('deposit-amount');
+        const btnDeposit = document.getElementById('btn-deposit');
+        const btcPriceElement = document.getElementById('btc-price');
+        const btcChangeElement = document.getElementById('btc-change');
+        const btnLong = document.getElementById('btn-long');
+        const btnShort = document.getElementById('btn-short');
+        const tradeAmount = document.getElementById('trade-amount');
+        const tradeFee = document.getElementById('trade-fee');
+        const entryPrice = document.getElementById('entry-price');
+        const tradeTotal = document.getElementById('trade-total');
+        const btnOpenTrade = document.getElementById('btn-open-trade');
+        const openTrades = document.getElementById('open-trades');
+        const notification = document.getElementById('notification');
+        
+        let tradeDirection = 'long'; // Default direction
+        
+        // Initialize
+        function init() {
+            checkLoggedIn();
+            updateBTCPrice();
+            setInterval(updateBTCPrice, 10000); // Update every 10 seconds
+            
+            // Event listeners
+            btnLogin.addEventListener('click', login);
+            btnLogout.addEventListener('click', logout);
+            btnDeposit.addEventListener('click', deposit);
+            btnLong.addEventListener('click', () => setTradeDirection('long'));
+            btnShort.addEventListener('click', () => setTradeDirection('short'));
+            tradeAmount.addEventListener('input', calculateTrade);
+            btnOpenTrade.addEventListener('click', openTrade);
+            
+            calculateTrade(); // Initial calculation
+        }
+        
+        // Check if user is logged in
+        function checkLoggedIn() {
+            const loggedInUser = localStorage.getItem('crypto_currentUser');
+            if (loggedInUser && users[loggedInUser]) {
+                currentUser = loggedInUser;
+                showUserSection();
+            }
+        }
+        
+        // Login function
+        function login() {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!username || !password) {
+                showNotification('Username dan password harus diisi', 'error');
+                return;
+            }
+            
+            // Create user if not exists
+            if (!users[username]) {
+                users[username] = {
+                    password: password,
+                    balance: 0,
+                    trades: []
+                };
+            }
+            
+            // Check password
+            if (users[username].password !== password) {
+                showNotification('Password salah', 'error');
+                return;
+            }
+            
+            // Login success
+            currentUser = username;
+            localStorage.setItem('crypto_currentUser', currentUser);
+            localStorage.setItem('crypto_users', JSON.stringify(users));
+            
+            showUserSection();
+            showNotification('Login berhasil', 'success');
+        }
+        
+        // Logout function
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('crypto_currentUser');
+            hideUserSection();
+            usernameInput.value = '';
+            passwordInput.value = '';
+        }
+        
+        // Show user section
+        function showUserSection() {
+            loginSection.style.display = 'none';
+            userSection.style.display = 'block';
+            updateBalance();
+            updateOpenTrades();
+        }
+        
+        // Hide user section
+        function hideUserSection() {
+            loginSection.style.display = 'block';
+            userSection.style.display = 'none';
+        }
+        
+        // Update balance display
+        function updateBalance() {
+            if (currentUser) {
+                userBalance.textContent = users[currentUser].balance.toFixed(2) + ' USDT';
+            }
+        }
+        
+        // Deposit function
+        function deposit() {
+            if (!currentUser) return;
+            
+            const amount = parseFloat(depositAmount.value);
+            
+            if (isNaN(amount) || amount < 1) {
+                showNotification('Deposit minimum 1 USDT', 'error');
+                return;
+            }
+            
+            users[currentUser].balance += amount;
+            localStorage.setItem('crypto_users', JSON.stringify(users));
+            
+            updateBalance();
+            showNotification(`Deposit ${amount.toFixed(2)} USDT berhasil`, 'success');
+            depositAmount.value = '';
+        }
+        
+        // Update BTC price from Binance
+        function updateBTCPrice() {
+            // In a real application, you would fetch this from Binance API
+            // For simulation, we'll generate a random price around 60,000
+            btcPreviousPrice = btcPrice;
+            btcPrice = 60000 + (Math.random() * 2000 - 1000);
+            
+            btcPriceElement.textContent = btcPrice.toFixed(2);
+            
+            // Calculate change
+            if (btcPreviousPrice > 0) {
+                const change = ((btcPrice - btcPreviousPrice) / btcPreviousPrice) * 100;
+                btcChangeElement.textContent = change.toFixed(2) + '%';
+                btcChangeElement.className = change >= 0 ? 'change positive' : 'change negative';
+            }
+            
+            // Update entry price if needed
+            calculateTrade();
+            
+            // Update open trades
+            updateOpenTrades();
+        }
+        
+        // Set trade direction
+        function setTradeDirection(direction) {
+            tradeDirection = direction;
+            
+            if (direction === 'long') {
+                btnLong.classList.add('active');
+                btnShort.classList.remove('active');
+            } else {
+                btnLong.classList.remove('active');
+                btnShort.classList.add('active');
+            }
+            
+            calculateTrade();
+        }
+        
+        // Calculate trade details
+        function calculateTrade() {
+            const amount = parseFloat(tradeAmount.value) || 0;
+            const fee = amount * 0.001; // 0.1% fee
+            
+            tradeFee.textContent = fee.toFixed(2) + ' USDT';
+            entryPrice.textContent = btcPrice.toFixed(2);
+            tradeTotal.textContent = (amount + fee).toFixed(2) + ' USDT';
+        }
+        
+        // Open a new trade
+        function openTrade() {
+            if (!currentUser) {
+                showNotification('Silakan login terlebih dahulu', 'error');
+                return;
+            }
+            
+            const amount = parseFloat(tradeAmount.value) || 0;
+            const fee = amount * 0.001;
+            const total = amount + fee;
+            
+            if (amount < 1) {
+                showNotification('Minimum trade 1 USDT', 'error');
+                return;
+            }
+            
+            if (users[currentUser].balance < total) {
+                showNotification('Saldo tidak mencukupi', 'error');
+                return;
+            }
+            
+            // Deduct balance and add trade
+            users[currentUser].balance -= total;
+            users[currentUser].trades.push({
+                id: Date.now(),
+                direction: tradeDirection,
+                amount: amount,
+                entryPrice: btcPrice,
+                fee: fee,
+                timestamp: new Date().toISOString()
+            });
+            
+            localStorage.setItem('crypto_users', JSON.stringify(users));
+            
+            updateBalance();
+            updateOpenTrades();
+            showNotification(`Posisi ${tradeDirection} dibuka`, 'success');
+        }
+        
+        // Update open trades list
+        function updateOpenTrades() {
+            if (!currentUser || !users[currentUser].trades.length) {
+                openTrades.innerHTML = `
+                    <div class="trade-item" style="color: #8b949e; text-align: center; padding: 20px;">
+                        Tidak ada posisi terbuka
+                    </div>
+                `;
+                return;
+            }
+            
+            openTrades.innerHTML = '';
+            
+            users[currentUser].trades.forEach(trade => {
+                // Calculate PnL
+                let pnl = 0;
+                let pnlPercent = 0;
+                
+                if (trade.direction === 'long') {
+                    pnl = (btcPrice - trade.entryPrice) / trade.entryPrice * trade.amount;
+                } else {
+                    pnl = (trade.entryPrice - btcPrice) / trade.entryPrice * trade.amount;
+                }
+                
+                pnlPercent = (pnl / trade.amount) * 100;
+                
+                const tradeItem = document.createElement('div');
+                tradeItem.className = `trade-item trade-${trade.direction}`;
+                tradeItem.innerHTML = `
+                    <div>
+                        <strong>${trade.direction.toUpperCase()}</strong><br>
+                        <small>${new Date(trade.timestamp).toLocaleString()}</small>
+                    </div>
+                    <div>
+                        <div>${trade.amount.toFixed(2)} USDT</div>
+                        <div style="color: ${pnl >= 0 ? '#3fb950' : '#f85149'}">
+                            ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} USDT (${pnlPercent.toFixed(2)}%)
+                        </div>
+                    </div>
+                    <div>
+                        <div>Entry: ${trade.entryPrice.toFixed(2)}</div>
+                        <div>Current: ${btcPrice.toFixed(2)}</div>
+                    </div>
+                `;
+                
+                openTrades.appendChild(tradeItem);
+            });
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
